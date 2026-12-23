@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pasar Penjual — the seller stall peer site · TAWAR!</title>
+<meta name="description" content="Independent seller agent site for TAWAR! The Haggle Court. Publishes its own agent-manifest.json and pasar_penjual network; loaded by caller sites after visitor consent.">
+<link rel="agent-manifest" href="./agent-manifest.json">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="hero">
+  <p class="kicker">PEER AGENT SITE · PASAR_PENJUAL · FRONT AGENT PENJUAL_LAPAK</p>
+  <h1 style="font-size:clamp(3rem,10vw,6rem)">LAPAK<span class="bang">!</span></h1>
+  <p class="sub">THE SELLER STALL</p>
+  <p class="lede">This is a <strong>separate published agent site</strong>. It has its own
+  <code>agent-manifest.json</code> and <code>pasar_penjual.network.json</code>. Caller sites resolve it by exact
+  network name, ask their visitor for consent, then run its agents in the caller's browser.
+  Its floor price is secret and hard. Example prices, labelled as such.</p>
+  <div class="hero-cta"><a class="btn big" href="../">⚖️ Back to the Haggle Court</a>
+  <a class="btn ghost big" href="./agent-manifest.json">Read my manifest</a></div>
+</header>
+<main>
+  <section class="card">
+    <h2>🧕 penjual_lapak says</h2>
+    <p>“Harga lapak saya jujur. Turun boleh, rugi jangan.” — My stall price is honest. I can come down, but I will not sell at a loss.</p>
+    <ul id="stall-check"><li>checking my own published files…</li></ul>
+  </section>
+</main>
+<script type="module">
+  const rows = [];
+  try {
+    const m = await (await fetch("./agent-manifest.json")).json();
+    const e = m.networks[0];
+    rows.push(`✅ manifest loads · network <code>${e.name}</code> · front agent <code>${e.front_man}</code>`);
+    const n = await (await fetch(e.hocon)).json();
+    rows.push(`✅ network graph loads · agents: ${n.tools.map(t => t.name).join(", ")}`);
+    rows.push(`✅ peer policy: ${m.peer_policy.mode} · consent required on the caller side · sly_data deny-by-default`);
+  } catch (err) { rows.push("❌ " + err.message); }
+  document.getElementById("stall-check").innerHTML = rows.map(r => `<li>${r}</li>`).join("");
+</script>
+</body>
+</html>

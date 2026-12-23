@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAWAR! The Haggle Court — agents that negotiate, not chat</title>
+<meta name="description" content="A buyer agent and a seller agent from two published agent sites negotiate a staples basket under hard mandates. Deterministic, keyless demo; BYOK model runtime; Open Agentic Web MVP 0.3.">
+<link rel="agent-manifest" href="./agent-manifest.json">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+
+<header class="hero">
+  <p class="kicker">OPEN AGENTIC WEB · MVP PROFILE 0.3 · TWO AGENT SITES · ONE DEAL</p>
+  <h1>TAWAR<span class="bang">!</span></h1>
+  <p class="sub">THE HAGGLE COURT</p>
+  <p class="lede">Most agent sites <em>chat</em>. This one <strong>haggles</strong>. Your buyer agent walks into a
+  peer seller site, defends a hard budget cap across six rounds, and either seals a price both mandates allow —
+  or walks away. No API key needed to watch the duel.</p>
+  <div class="hero-stats">
+    <div><b id="stat-rounds">6</b><span>max rounds</span></div>
+    <div><b>2</b><span>published agent sites</span></div>
+    <div><b>3</b><span>grounded site actions</span></div>
+    <div><b>Rp0</b><span>hosting · keyless demo</span></div>
+  </div>
+  <div class="hero-cta">
+    <button class="btn big" id="cta-duel">⚖️ Start the duel</button>
+    <a class="btn ghost big" href="#agent">Ask the judge agent ↓</a>
+  </div>
+</header>
+
+<main>
+<section class="arena" id="arena">
+  <div class="arena-head">
+    <h2>⚖️ The Arena</h2>
+    <p>Pick a basket, set the buyer's hard cap, tune both temperaments. Same inputs → same transcript, every time.
+    Prices are <strong>labelled examples</strong>, not live market data.</p>
+  </div>
+
+  <div class="controls card">
+    <div class="basket-row" id="baskets" role="tablist" aria-label="Basket"></div>
+    <div id="basket-lines" class="basket-lines"></div>
+    <label class="slider">Buyer hard budget cap <b id="budget-label"></b>
+      <input type="range" id="budget" min="20000" max="400000" step="1000">
+    </label>
+    <div class="two-sliders">
+      <label class="slider">Buyer aggression <b id="agg-label"></b>
+        <input type="range" id="aggression" min="0" max="100" value="60"></label>
+      <label class="slider">Seller stubbornness <b id="stub-label"></b>
+        <input type="range" id="stubbornness" min="0" max="100" value="50"></label>
+    </div>
+    <div class="control-row">
+      <button class="btn" id="run">▶ Run negotiation</button>
+      <button class="btn ghost" id="peer">🤝 Load peer seller site</button>
+      <button class="btn ghost" id="seal" disabled>🔨 Seal the deal</button>
+    </div>
+    <p class="hint" id="peer-status">Peer: <code>pasar_penjual</code> publishes its own manifest + network at <code>/seller/</code>.
+    Loading it asks your consent first — your key never goes to the partner, no private context is forwarded.</p>
+  </div>
+
+  <div class="duel">
+    <div class="fighter buyer card">
+      <div class="face">🧢</div><h3>AGEN PEMBELI</h3><p class="role">buyer agent · hard cap</p>
+      <p class="offer" id="buyer-offer">—</p><p class="speech" id="buyer-speech">“Budget saya keras. Tawar dulu, baru bicara.”</p>
+    </div>
+    <div class="vs"><span id="vs-badge">VS</span><canvas id="chart" width="520" height="300" aria-label="Price convergence chart"></canvas>
+      <div class="fairness"><span>Fairness meter</span><div class="meter"><i id="fair-fill"></i></div><b id="fair-label">—</b></div>
+    </div>
+    <div class="fighter seller card">
+      <div class="face">🧕</div><h3>AGEN PENJUAL</h3><p class="role">seller agent · secret floor</p>
+      <p class="offer" id="seller-offer">—</p><p class="speech" id="seller-speech">“Harga lapak saya jujur. Turun boleh, rugi jangan.”</p>
+    </div>
+  </div>
+
+  <div class="verdict card" id="verdict" hidden></div>
+  <ol class="transcript card" id="transcript" aria-live="polite"></ol>
+  <div class="receipt card" id="receipt" hidden></div>
+</section>
+
+<section class="agent" id="agent">
+  <h2>🧑‍⚖️ Ask hakim_pasar — the judge agent</h2>
+  <p>The same network, run by a real model in your browser. Bring your own key (Otari by default):
+  it stays in this browser and goes only to the router you choose. The deterministic arena above needs no key at all.</p>
+  <div class="card chat-card">
+    <details class="settings" open>
+      <summary>⚙ AI model settings (BYOK)</summary>
+      <label>API key <input type="password" id="ns-key" data-agent-check="key" placeholder="otk_… / sk-…" autocomplete="off"></label>
+      <label>Model <input type="text" id="model" value="alibaba/qwen3.8-flash"></label>
+      <label>Provider URL <input type="text" id="router" value="https://api.otari.ai/api/v1"></label>
+      <div class="control-row">
+        <button class="btn" id="ns-apply" data-agent-check="key-save">Save and start</button>
+        <button class="btn ghost" id="key-delete">Delete setup</button>
+        <span class="hint" id="key-status"></span>
+      </div>
+    </details>
+    <div class="samples" id="samples"></div>
+    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+    <div class="chat-row">
+      <textarea id="ns-input" data-agent-check="input" rows="2" placeholder="Ask the judge… e.g. Negotiate the sembako basket under Rp150.000"></textarea>
+      <button class="btn" id="ns-send" data-agent-check="send">Send</button>
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <h2>🔌 How two agent sites strike a deal</h2>
+  <div class="grid3">
+    <div class="card"><h3>1 · Discover</h3><p>Each site publishes <code>agent-manifest.json</code> (networks, front agent, router, peer policy)
+      and a data-only <code>.network.json</code> graph. No registry, no server runtime — static files with CORS.</p>
+      <p><a href="./agent-manifest.json">court manifest</a> · <a href="./seller/agent-manifest.json">seller manifest</a> ·
+      <a href="./haggle_court.network.json">court network</a> · <a href="./links.json">links.json</a></p></div>
+    <div class="card"><h3>2 · Consent, then compose</h3><p>Before any partner contact the runtime asks you, naming the origin and request.
+      The peer network is resolved by exact name from its manifest and run <em>in your browser</em>.
+      <code>sly_data</code> is deny-by-default; your key is never sent to the peer.</p></div>
+    <div class="card"><h3>3 · Ground, then seal</h3><p>Agents act through registered site actions —
+      <code>get_market_state</code> (read), <code>run_negotiation</code> (write), <code>seal_deal</code> (irreversible, asks first).
+      Sealing produces a SHA-256 receipt you can download and verify.</p></div>
+  </div>
+  <div class="card selfcheck">
+    <h3>🩺 Live self-check (this page, right now)</h3>
+    <ul id="selfcheck"><li>running…</li></ul>
+    <p class="hint">Authoritative Stage-1 check: <code>node conformance/check_site.mjs &lt;this URL&gt;</code> from cognizant-ai-labs/agentic-web.</p>
+  </div>
+</section>
+
+<section class="fork">
+  <h2>🏪 Fork this market — publish your own stall in 60 seconds</h2>
+  <p>The community tool: name your stall and agent, download a conforming manifest + network bundle, drop it on any static host.</p>
+  <div class="card fork-card">
+    <label>Stall name <input type="text" id="fork-name" value="Warung Berkah"></label>
+    <label>Network name <input type="text" id="fork-network" value="warung_berkah"></label>
+    <label>Front agent <input type="text" id="fork-agent" value="penjual_berkah"></label>
+    <button class="btn" id="fork-download">⬇ Download stall bundle (.json)</button>
+    <span class="hint">Includes peer policy, BYOK router, deny-by-default sly_data, and the three grounded actions.</span>
+  </div>
+</section>
+
+<footer>
+  <p><strong>TAWAR! The Haggle Court</strong> — built for the Cognizant Open Agentic Web Challenge.
+  Example prices are labelled examples. Deterministic demo; model path is BYOK.
+  <a href="./seller/">Visit the seller stall site →</a></p>
+</footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

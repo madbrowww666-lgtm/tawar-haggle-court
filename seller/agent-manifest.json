@@ -1,0 +1,36 @@
+{
+  "brand": "Pasar Penjual — TAWAR! Seller Stall",
+  "networks": [
+    {
+      "name": "pasar_penjual",
+      "front_man": "penjual_lapak",
+      "hocon": "./pasar_penjual.network.json",
+      "description": "The seller stall peer site: publishes its ask, defends a secret floor, concedes geometrically. Example prices, labelled as such.",
+      "tags": ["agentified-website", "negotiation", "seller"],
+      "sample_queries": ["What is your ask for the sembako basket?", "How far can you concede?"]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "default_model": "alibaba/qwen3.8-flash"
+  },
+  "allowed_peers": ["https://madbrowww666-lgtm.github.io"],
+  "peer_policy": {
+    "mode": "open",
+    "deny_origins": [],
+    "note": "Loaded by caller sites only after their visitor consents. No private context accepted by default."
+  },
+  "theme": { "primary": "#ff5d8f" },
+  "deployment": { "mode": "static", "self_contained_runtime": true, "browser_mock": false, "direct_byok": true },
+  "actions": {
+    "version": 1,
+    "module": "../site-actions.js",
+    "agentTools": ["get_market_state"],
+    "effects": { "get_market_state": "read" }
+  },
+  "x-site-actions": [
+    { "name": "get_market_state", "effect": "read", "description": "Example-price catalog and basket totals." }
+  ]
+}

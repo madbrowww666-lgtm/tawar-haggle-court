@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "haggle_court": {
+      "pasar_penjual": "https://madbrowww666-lgtm.github.io/tawar-haggle-court/seller/pasar_penjual"
+    }
+  }
+}

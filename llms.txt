@@ -1,0 +1,10 @@
+# TAWAR! The Haggle Court
+Open Agentic Web (MVP Profile 0.3) negotiation site. A buyer agent and a seller
+agent negotiate a staples basket under hard mandates; deterministic keyless
+demo plus BYOK model runtime.
+- Manifest: ./agent-manifest.json (network haggle_court, front agent hakim_pasar)
+- Network: ./haggle_court.network.json
+- Peer seller site: ./seller/ (network pasar_penjual, front agent penjual_lapak)
+- Grounded actions: get_market_state (read), run_negotiation (write),
+  seal_deal (irreversible, visitor confirms first)
+- Prices are labelled examples, not live market data.
